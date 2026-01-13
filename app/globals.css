@@ -1,26 +1,418 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@custom-variant dark (&:is(.dark *));
 
+/* ===== TERMINAL COLOR SYSTEM ===== */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-terminal-black: #0a0a0a;
+  --color-terminal-dark: #0f0f0f;
+  --color-terminal-panel: #141414;
+  --color-terminal-border: #1a1a1a;
+  --color-terminal-text: #e4e4e7;
+  --color-terminal-muted: #71717a;
+  --color-terminal-amber: #f59e0b;
+  --color-terminal-amber-dim: #b45309;
+  --color-terminal-green: #22c55e;
+  --color-terminal-green-dim: #15803d;
+  --color-terminal-red: #ef4444;
+  --color-terminal-red-dim: #b91c1c;
+  --color-terminal-cyan: #06b6d4;
+  --color-terminal-blue: #3b82f6;
+
+  --color-background: var(--color-terminal-black);
+  --color-foreground: var(--color-terminal-text);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+
+  --color-ring: var(--color-terminal-amber);
+  --color-input: var(--color-terminal-panel);
+  --color-border: var(--color-terminal-border);
+  --color-destructive: var(--color-terminal-red);
+  --color-accent-foreground: var(--color-terminal-amber);
+  --color-accent: var(--color-terminal-panel);
+  --color-muted-foreground: var(--color-terminal-muted);
+  --color-muted: var(--color-terminal-dark);
+  --color-secondary-foreground: var(--color-terminal-text);
+  --color-secondary: var(--color-terminal-panel);
+  --color-primary-foreground: var(--color-terminal-black);
+  --color-primary: var(--color-terminal-amber);
+  --color-popover-foreground: var(--color-terminal-text);
+  --color-popover: var(--color-terminal-panel);
+  --color-card-foreground: var(--color-terminal-text);
+  --color-card: var(--color-terminal-panel);
+
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
+  --radius-xl: 6px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* ===== BASE STYLES ===== */
+@layer base {
+  * {
+    @apply border-terminal-border outline-terminal-amber/50;
+  }
+
+  body {
+    @apply bg-terminal-black text-terminal-text;
+    font-feature-settings: "tnum" on, "lnum" on;
+  }
+
+  /* Tabular numbers for data */
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ===== SCANLINE EFFECT ===== */
+.scanlines {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.1) 0px,
+    rgba(0, 0, 0, 0.1) 1px,
+    transparent 1px,
+    transparent 2px
+  );
+  pointer-events: none;
+  opacity: 0.3;
+}
+
+/* ===== CRT GLOW EFFECT ===== */
+.crt-glow {
+  position: fixed;
+  inset: 0;
+  z-index: 99;
+  background: radial-gradient(
+    ellipse at center,
+    transparent 0%,
+    transparent 60%,
+    rgba(0, 0, 0, 0.4) 100%
+  );
+  pointer-events: none;
+}
+
+/* ===== TERMINAL GRID BACKGROUND ===== */
+.terminal-grid {
+  background-image:
+    linear-gradient(rgba(245, 158, 11, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(245, 158, 11, 0.03) 1px, transparent 1px);
+  background-size: 24px 24px;
+  background-position: -1px -1px;
+}
+
+/* ===== DATA PANEL STYLES ===== */
+.data-panel {
+  @apply bg-terminal-panel border border-terminal-border;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.02),
+    0 4px 20px rgba(0, 0, 0, 0.5);
+}
+
+.data-panel-header {
+  @apply px-4 py-2 border-b border-terminal-border bg-terminal-dark;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.02) 0%, transparent 100%);
+}
+
+/* ===== TICKER TAPE ANIMATION ===== */
+@keyframes ticker-scroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.ticker-tape {
+  animation: ticker-scroll 30s linear infinite;
+}
+
+/* ===== PRICE DISPLAY ===== */
+.price-display {
+  text-shadow: 0 0 10px currentColor;
+}
+
+.price-up {
+  @apply text-terminal-green;
+  text-shadow: 0 0 8px rgba(34, 197, 94, 0.4);
+}
+
+.price-down {
+  @apply text-terminal-red;
+  text-shadow: 0 0 8px rgba(239, 68, 68, 0.4);
+}
+
+/* ===== BLINKING CURSOR ===== */
+@keyframes blink {
+  0%, 50% { opacity: 1; }
+  51%, 100% { opacity: 0; }
+}
+
+.cursor-blink {
+  animation: blink 1s step-end infinite;
+}
+
+/* ===== STATUS INDICATOR ===== */
+@keyframes pulse-glow {
+  0%, 100% {
+    box-shadow: 0 0 4px currentColor, 0 0 8px currentColor;
+    opacity: 1;
+  }
+  50% {
+    box-shadow: 0 0 2px currentColor, 0 0 4px currentColor;
+    opacity: 0.7;
+  }
+}
+
+.status-dot {
+  @apply w-2 h-2 rounded-full;
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+
+.status-dot-live {
+  @apply bg-terminal-green text-terminal-green;
+}
+
+/* ===== INPUT STYLES ===== */
+.terminal-input {
+  @apply bg-terminal-dark border border-terminal-border text-terminal-text font-mono;
+  @apply focus:border-terminal-amber focus:ring-1 focus:ring-terminal-amber/30;
+  @apply placeholder:text-terminal-muted/50;
+  transition: all 0.15s ease;
+}
+
+.terminal-input:focus {
+  box-shadow:
+    0 0 0 1px rgba(245, 158, 11, 0.3),
+    inset 0 0 20px rgba(245, 158, 11, 0.02);
+}
+
+/* ===== BUTTON STYLES ===== */
+.terminal-button {
+  @apply bg-terminal-amber text-terminal-black font-semibold;
+  @apply hover:bg-terminal-amber/90;
+  @apply active:scale-[0.98];
+  @apply transition-all duration-150;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.terminal-button:hover {
+  box-shadow:
+    0 2px 8px rgba(245, 158, 11, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.terminal-button-secondary {
+  @apply bg-terminal-panel border border-terminal-border text-terminal-text;
+  @apply hover:bg-terminal-dark hover:border-terminal-amber/30;
+}
+
+/* ===== DIVIDER ===== */
+.terminal-divider {
+  @apply border-terminal-border;
+  border-style: dashed;
+}
+
+/* ===== DATA LABEL ===== */
+.data-label {
+  @apply text-[10px] uppercase tracking-widest text-terminal-muted;
+}
+
+.data-value {
+  @apply font-semibold tabular-nums;
+}
+
+/* ===== CHART CONTAINER ===== */
+#chart-export-container {
+  @apply bg-terminal-black;
+}
+
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-terminal-dark;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-terminal-border rounded;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  @apply bg-terminal-muted/50;
+}
+
+/* ===== NOISE TEXTURE OVERLAY ===== */
+.noise-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 98;
+  opacity: 0.02;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+}
+
+/* ===== GLITCH TEXT EFFECT (subtle) ===== */
+@keyframes glitch {
+  0%, 100% { transform: translate(0); }
+  20% { transform: translate(-1px, 1px); }
+  40% { transform: translate(1px, -1px); }
+  60% { transform: translate(-1px, -1px); }
+  80% { transform: translate(1px, 1px); }
+}
+
+.glitch-text:hover {
+  animation: glitch 0.3s ease infinite;
+}
+
+/* ===== STAGGERED FADE IN ===== */
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fade-in-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animation-delay-100 { animation-delay: 0.1s; }
+.animation-delay-200 { animation-delay: 0.2s; }
+.animation-delay-300 { animation-delay: 0.3s; }
+.animation-delay-400 { animation-delay: 0.4s; }
+.animation-delay-500 { animation-delay: 0.5s; }
+
+/* ===== LANDING PAGE HERO ===== */
+.hero-title {
+  font-size: clamp(2.5rem, 8vw, 4.5rem);
+  font-weight: 300;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+/* ===== LANDING CARD ===== */
+.landing-card {
+  @apply bg-terminal-panel/80 backdrop-blur-xl rounded-2xl p-6;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.3),
+    0 20px 50px -10px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.03);
+}
+
+/* ===== LANDING INPUT ===== */
+.landing-input {
+  @apply w-full bg-terminal-dark/80 border border-terminal-border/50 rounded-xl;
+  @apply px-4 py-4 text-base text-terminal-text;
+  @apply placeholder:text-terminal-muted/40;
+  @apply focus:outline-none focus:border-terminal-amber/50 focus:ring-2 focus:ring-terminal-amber/10;
+  transition: all 0.2s ease;
+}
+
+.landing-input:focus {
+  background: rgba(15, 15, 15, 0.9);
+}
+
+/* ===== LANDING TEXTAREA ===== */
+.landing-textarea {
+  @apply w-full h-44 bg-terminal-dark/80 border border-terminal-border/50 rounded-xl;
+  @apply px-4 py-4 text-sm text-terminal-text font-mono;
+  @apply placeholder:text-terminal-muted/30;
+  @apply focus:outline-none focus:border-terminal-amber/50 focus:ring-2 focus:ring-terminal-amber/10;
+  @apply resize-none;
+  transition: all 0.2s ease;
+}
+
+/* ===== LANDING BUTTON ===== */
+.landing-button {
+  @apply bg-terminal-amber text-terminal-black font-medium rounded-xl;
+  @apply py-3.5 px-6 text-sm;
+  @apply hover:bg-terminal-amber/90;
+  @apply active:scale-[0.98];
+  @apply transition-all duration-200;
+  box-shadow: 0 4px 14px rgba(245, 158, 11, 0.25);
+}
+
+.landing-button:hover {
+  box-shadow: 0 6px 20px rgba(245, 158, 11, 0.35);
+}
+
+/* ===== SEARCH RESULTS ===== */
+.search-results-container {
+  @apply bg-terminal-dark/90 backdrop-blur-sm rounded-xl border border-terminal-border/50;
+  @apply max-h-72 overflow-y-auto;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+}
+
+.search-result-item {
+  @apply w-full flex items-center gap-4 p-4;
+  @apply hover:bg-terminal-panel/50 transition-colors;
+  @apply border-b border-terminal-border/30 last:border-0;
+}
+
+/* ===== LOADING SPINNER ===== */
+.loading-spinner {
+  @apply w-5 h-5 border-2 border-terminal-muted/30 border-t-terminal-amber rounded-full;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ===== FLOATING STATS ===== */
+.stat-card {
+  @apply flex flex-col items-end gap-1 px-4 py-3;
+  @apply bg-terminal-panel/60 backdrop-blur-sm rounded-lg;
+  @apply border border-terminal-border/30;
+}
+
+.stat-label {
+  @apply text-[10px] uppercase tracking-widest text-terminal-muted/60;
+}
+
+.stat-value {
+  @apply text-xl font-light text-terminal-text tabular-nums;
+}
+
+/* ===== CHART LINE ANIMATIONS ===== */
+@keyframes chart-draw {
+  from {
+    stroke-dashoffset: 2000;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.chart-line-animate-1 {
+  stroke-dasharray: 2000;
+  stroke-dashoffset: 2000;
+  animation: chart-draw 3s ease-out forwards;
+}
+
+.chart-line-animate-2 {
+  stroke-dasharray: 2000;
+  stroke-dashoffset: 2000;
+  animation: chart-draw 3.5s ease-out 0.3s forwards;
+}
+
+@keyframes candle-fade {
+  from { opacity: 0; }
+  to { opacity: 0.3; }
+}
+
+.candle-animate {
+  opacity: 0;
+  animation: candle-fade 0.5s ease-out forwards;
 }
